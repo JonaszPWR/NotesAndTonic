@@ -112,6 +112,8 @@ notes-app/
 │   └── models/
 │
 ├── templates/
+│   ├── layouts/
+│   └── pages/
 │
 ├── static/
 │
