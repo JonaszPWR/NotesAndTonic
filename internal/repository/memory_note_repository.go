@@ -8,11 +8,20 @@ import (
 )
 
 type MemoryNoteRepository struct {
-	notes []models.Note
+	notes  []models.Note
+	nextID int
 }
 
 func (repo *MemoryNoteRepository) List() ([]models.Note, error) {
 	return repo.notes, nil
+}
+
+func (repo *MemoryNoteRepository) Create(note models.Note) (models.Note, error) {
+	note.ID = repo.nextID
+	repo.nextID++
+
+	repo.notes = append(repo.notes, note)
+	return note, nil
 }
 
 func NewMemoryNoteRepository() *MemoryNoteRepository {
@@ -25,13 +34,7 @@ func NewMemoryNoteRepository() *MemoryNoteRepository {
 				CreatedAt: time.Now(),
 				UpdatedAt: time.Now(),
 			},
-			{
-				ID:        2,
-				Title:     "Gin",
-				Content:   "Would you like some tonic with that?",
-				CreatedAt: time.Now(),
-				UpdatedAt: time.Now(),
-			},
 		},
+		nextID: 2,
 	}
 }

@@ -1,20 +1,19 @@
 {{ define "notes_list.tmpl" }}
-    {{ template "base" .}}
-{{end}}
+    {{ template "base" . }}
+{{ end }}
 
-{{define "notes_list_content"}}
+{{ define "content" }}
 <h2>Notes</h2>
 
-{{if .Notes}}
+<a href="/notes/new">Create Note</a>
 
+{{ if .Notes }}
 <ul>
-    {{range .Notes}}
-    <li>{{.Title}}</li>
-    {{end}}
+    {{ range .Notes }}
+    <li>{{ .Title }}</li>
+    {{ end }}
 </ul>
-
-{{else}}
-
-<p> No notes to display</p>
-{{end}}
-{{end}}
+{{ else }}
+<p>No notes to display</p>
+{{ end }}
+{{ end }}

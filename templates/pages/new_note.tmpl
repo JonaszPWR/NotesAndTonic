@@ -1,0 +1,26 @@
+{{ define "new_note.tmpl" }}
+    {{ template "base" . }}
+{{ end }}
+
+{{ define "content" }}
+<h1>New Note</h1>
+
+<form method="POST" action="/notes">
+    <div>
+        <label>Title</label>
+        <input type="text" name="title">
+    </div>
+
+    <div>
+        <label>Content</label>
+        <textarea name="content"></textarea>
+    </div>
+
+    <button type="submit">Create Note</button>
+</form>
+
+{{ if .Error }}
+<p>{{ .Error }}</p>
+{{ end }}
+
+{{ end }}

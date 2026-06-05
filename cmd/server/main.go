@@ -29,10 +29,15 @@ func main() {
 
 	//homeHandler := handlers.NewHomeHandler()
 
-	router.GET("/notes", noteHandler.ListNotes)
 	router.GET("/", func(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/notes")
 	})
+	notes := router.Group("/notes")
+	{
+		notes.GET("", noteHandler.ListNotes)
+		notes.GET("/new", noteHandler.NewNoteForm)
+		notes.POST("", noteHandler.CreateNote)
+	}
 
 	log.Println("Server starting on :8080")
 

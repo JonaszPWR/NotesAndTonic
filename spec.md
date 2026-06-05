@@ -116,6 +116,7 @@ notes-app/
 │   └── pages/
 │
 ├── static/
+│   └── css/
 │
 ├── migrations/
 │

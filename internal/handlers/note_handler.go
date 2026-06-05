@@ -26,7 +26,30 @@ func (handler *NoteHandler) ListNotes(context *gin.Context) {
 	}
 
 	context.HTML(http.StatusOK, "notes_list.tmpl", gin.H{
-		"Title": "Notes",
-		"Notes": notes,
+		"ContentTemplate": "notes_list_content",
+		"Title":           "Notes",
+		"Notes":           notes,
 	})
+}
+
+func (h *NoteHandler) NewNoteForm(c *gin.Context) {
+	c.HTML(http.StatusOK, "new_note.tmpl", gin.H{
+		"ContentTemplate": "new_note_content",
+	})
+}
+
+func (h *NoteHandler) CreateNote(c *gin.Context) {
+	title := c.PostForm("title")
+	content := c.PostForm("content")
+
+	err := h.service.CreateNote(title, content)
+
+	if err != nil {
+		c.HTML(http.StatusBadRequest, "new_note.tmpl", gin.H{
+			"Error": err.Error(),
+		})
+		return
+	}
+
+	c.Redirect(http.StatusSeeOther, "/notes")
 }
