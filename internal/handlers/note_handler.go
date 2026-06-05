@@ -2,40 +2,71 @@ package handlers
 
 import (
 	"NotesAndTonic/internal/services"
+	"NotesAndTonic/internal/views"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
 type NoteHandler struct {
-	service *services.NoteService
+	service   *services.NoteService
+	templates views.Templates
 }
 
-func NewNoteHandler(service *services.NoteService) *NoteHandler {
+func NewNoteHandler(service *services.NoteService, templates views.Templates) *NoteHandler {
 	return &NoteHandler{
-		service: service,
+		service:   service,
+		templates: templates,
 	}
 }
 
-func (handler *NoteHandler) ListNotes(context *gin.Context) {
-	notes, err := handler.service.ListNotes()
+func (h *NoteHandler) ListNotes(c *gin.Context) {
+	notes, err := h.service.ListNotes()
 
 	if err != nil {
-		context.String(http.StatusInternalServerError, "Internal Server Error: NoteHandler")
+		c.String(
+			http.StatusInternalServerError,
+			"Internal Server Error: NoteHandler",
+		)
 		return
 	}
 
-	context.HTML(http.StatusOK, "notes_list.tmpl", gin.H{
-		"ContentTemplate": "notes_list_content",
-		"Title":           "Notes",
-		"Notes":           notes,
-	})
+	c.Status(http.StatusOK)
+
+	err = h.templates.NotesList.ExecuteTemplate(
+		c.Writer,
+		"base",
+		gin.H{
+			"Title": "Notes",
+			"Notes": notes,
+		},
+	)
+
+	if err != nil {
+		c.String(
+			http.StatusInternalServerError,
+			err.Error(),
+		)
+	}
 }
 
 func (h *NoteHandler) NewNoteForm(c *gin.Context) {
-	c.HTML(http.StatusOK, "new_note.tmpl", gin.H{
-		"ContentTemplate": "new_note_content",
-	})
+	c.Status(http.StatusOK)
+
+	err := h.templates.NewNote.ExecuteTemplate(
+		c.Writer,
+		"base",
+		gin.H{
+			"Title": "New Note",
+		},
+	)
+
+	if err != nil {
+		c.String(
+			http.StatusInternalServerError,
+			err.Error(),
+		)
+	}
 }
 
 func (h *NoteHandler) CreateNote(c *gin.Context) {
@@ -45,9 +76,23 @@ func (h *NoteHandler) CreateNote(c *gin.Context) {
 	err := h.service.CreateNote(title, content)
 
 	if err != nil {
-		c.HTML(http.StatusBadRequest, "new_note.tmpl", gin.H{
-			"Error": err.Error(),
-		})
+		c.Status(http.StatusBadRequest)
+		err = h.templates.NewNote.ExecuteTemplate(
+			c.Writer,
+			"base",
+			gin.H{
+				"Title": "New Note",
+				"Error": err.Error(),
+			},
+		)
+
+		if err != nil {
+			c.String(
+				http.StatusInternalServerError,
+				err.Error(),
+			)
+		}
+
 		return
 	}
 

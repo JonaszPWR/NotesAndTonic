@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html/template"
 	"log"
 	"net/http"
 
@@ -9,25 +10,35 @@ import (
 	"NotesAndTonic/internal/handlers"
 	"NotesAndTonic/internal/repository"
 	"NotesAndTonic/internal/services"
+	"NotesAndTonic/internal/views"
 )
 
 func main() {
 	var router *gin.Engine = gin.Default()
 
-	/*router.GET("/", func(c *gin.Context) {
-		c.String(200, "Notes App")
-	})*/
-
 	repo := repository.NewMemoryNoteRepository()
 
 	service := services.NewNoteService(repo)
 
-	noteHandler := handlers.NewNoteHandler(service)
+	//router.LoadHTMLGlob("templates/**/*.tmpl")
+	templates := views.Templates{
+		NotesList: template.Must(
+			template.ParseFiles(
+				"templates/layouts/base.tmpl",
+				"templates/pages/notes_list.tmpl",
+			),
+		),
 
-	router.LoadHTMLGlob("templates/**/*.tmpl")
+		NewNote: template.Must(
+			template.ParseFiles(
+				"templates/layouts/base.tmpl",
+				"templates/pages/new_note.tmpl",
+			),
+		),
+	}
+
+	noteHandler := handlers.NewNoteHandler(service, templates)
 	router.Static("/static", "./static")
-
-	//homeHandler := handlers.NewHomeHandler()
 
 	router.GET("/", func(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/notes")
