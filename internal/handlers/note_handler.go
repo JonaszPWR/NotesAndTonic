@@ -1,9 +1,14 @@
 package handlers
 
 import (
+	"NotesAndTonic/internal/models"
 	"NotesAndTonic/internal/services"
 	"NotesAndTonic/internal/views"
+
+	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,8 +25,8 @@ func NewNoteHandler(service *services.NoteService, templates views.Templates) *N
 	}
 }
 
-func (h *NoteHandler) ListNotes(c *gin.Context) {
-	notes, err := h.service.ListNotes()
+func (handler *NoteHandler) ListNotes(c *gin.Context) {
+	notes, err := handler.service.ListNotes()
 
 	if err != nil {
 		c.String(
@@ -33,7 +38,7 @@ func (h *NoteHandler) ListNotes(c *gin.Context) {
 
 	c.Status(http.StatusOK)
 
-	err = h.templates.NotesList.ExecuteTemplate(
+	err = handler.templates.NotesList.ExecuteTemplate(
 		c.Writer,
 		"base",
 		gin.H{
@@ -50,10 +55,10 @@ func (h *NoteHandler) ListNotes(c *gin.Context) {
 	}
 }
 
-func (h *NoteHandler) NewNoteForm(c *gin.Context) {
+func (handler *NoteHandler) NewNoteForm(c *gin.Context) {
 	c.Status(http.StatusOK)
 
-	err := h.templates.NewNote.ExecuteTemplate(
+	err := handler.templates.NewNote.ExecuteTemplate(
 		c.Writer,
 		"base",
 		gin.H{
@@ -69,15 +74,15 @@ func (h *NoteHandler) NewNoteForm(c *gin.Context) {
 	}
 }
 
-func (h *NoteHandler) CreateNote(c *gin.Context) {
+func (handler *NoteHandler) CreateNote(c *gin.Context) {
 	title := c.PostForm("title")
 	content := c.PostForm("content")
 
-	err := h.service.CreateNote(title, content)
+	err := handler.service.CreateNote(title, content)
 
 	if err != nil {
 		c.Status(http.StatusBadRequest)
-		err = h.templates.NewNote.ExecuteTemplate(
+		err = handler.templates.NewNote.ExecuteTemplate(
 			c.Writer,
 			"base",
 			gin.H{
@@ -97,4 +102,143 @@ func (h *NoteHandler) CreateNote(c *gin.Context) {
 	}
 
 	c.Redirect(http.StatusSeeOther, "/notes")
+}
+
+func (handler *NoteHandler) ViewNote(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil {
+		c.String(http.StatusBadRequest, "Invalid note ID")
+		return
+	}
+
+	note, err := handler.service.GetNote(id)
+
+	if err != nil {
+		if errors.Is(err, models.ErrNoteNotFound) {
+			c.String(http.StatusNotFound, "Note not found")
+			return
+		}
+
+		c.String(http.StatusInternalServerError, "Internal Server Error")
+		return
+	}
+
+	err = handler.templates.NoteDetail.ExecuteTemplate(
+		c.Writer,
+		"base",
+		gin.H{
+			"Title": note.Title,
+			"Note":  note,
+		},
+	)
+
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+	}
+}
+
+func (h *NoteHandler) EditNoteForm(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil {
+		c.String(http.StatusBadRequest, "Invalid note ID")
+		return
+	}
+
+	note, err := h.service.GetNote(id)
+
+	if err != nil {
+		if errors.Is(err, models.ErrNoteNotFound) {
+			c.String(http.StatusNotFound, "Note not found")
+			return
+		}
+
+		c.String(http.StatusInternalServerError, "Internal Server Error")
+		return
+	}
+
+	err = h.templates.EditNote.ExecuteTemplate(
+		c.Writer,
+		"base",
+		gin.H{
+			"Title": "Edit Note",
+			"Note":  note,
+		},
+	)
+
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+	}
+}
+
+func (h *NoteHandler) UpdateNote(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil {
+		c.String(http.StatusBadRequest, "Invalid note ID")
+		return
+	}
+
+	title := c.PostForm("title")
+	content := c.PostForm("content")
+
+	err = h.service.UpdateNote(
+		id,
+		title,
+		content,
+	)
+
+	if err != nil {
+
+		note, _ := h.service.GetNote(id)
+
+		err = h.templates.EditNote.ExecuteTemplate(
+			c.Writer,
+			"base",
+			gin.H{
+				"Title": "Edit Note",
+				"Note":  note,
+				"Error": err.Error(),
+			},
+		)
+
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+		}
+
+		return
+	}
+
+	c.Redirect(
+		http.StatusSeeOther,
+		fmt.Sprintf("/notes/%d", id),
+	)
+}
+
+func (h *NoteHandler) DeleteNote(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil {
+		c.String(http.StatusBadRequest, "Invalid note ID")
+		return
+	}
+
+	err = h.service.DeleteNote(id)
+
+	if err != nil {
+
+		if errors.Is(err, models.ErrNoteNotFound) {
+			c.String(http.StatusNotFound, "Note not found")
+			return
+		}
+
+		c.String(http.StatusInternalServerError, "Internal Server Error")
+		return
+	}
+
+	c.Redirect(
+		http.StatusSeeOther,
+		"/notes",
+	)
 }

@@ -10,7 +10,11 @@
 {{ if .Notes }}
 <ul>
     {{ range .Notes }}
-    <li>{{ .Title }}</li>
+    <li>
+        <a href="/notes/{{.ID}}">
+            {{ .Title }}
+        </a>    
+    </li>
     {{ end }}
 </ul>
 {{ else }}

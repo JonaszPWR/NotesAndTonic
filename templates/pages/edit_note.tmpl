@@ -1,0 +1,29 @@
+{{ define "content" }}
+
+<h2>Edit Note</h2>
+
+<form method="POST" action="/notes/{{ .Note.ID }}">
+
+    <div>
+        <label>Title</label>
+        <input
+            type="text"
+            name="title"
+            value="{{ .Note.Title }}"
+        >
+    </div>
+
+    <div>
+        <label>Content</label>
+        <textarea name="content">{{ .Note.Content }}</textarea>
+    </div>
+
+    <button type="submit">Save</button>
+
+</form>
+
+{{ if .Error }}
+<p>{{ .Error }}</p>
+{{ end }}
+
+{{ end }}
