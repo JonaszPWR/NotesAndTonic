@@ -4,9 +4,9 @@
 
 {{ define "content" }}
 <h2>Notes</h2>
-
-<a href="/notes/new">Create Note</a>
-
+<a href="/notes/new">
+    <button>Create Note</button>
+</a>
 {{ if .Notes }}
 <ul>
     {{ range .Notes }}

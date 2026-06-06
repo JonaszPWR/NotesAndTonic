@@ -1,6 +1,6 @@
 {{ define "content" }}
 <a href="/notes">
-    <button>List</button>
+    <button>Back to list</button>
 </a>
 
 <h2>{{ .Note.Title }}</h2>
@@ -8,7 +8,9 @@
 <p>{{ .Note.Content }}</p>
 
 <p>
-    <a href="/notes/{{ .Note.ID }}/edit">Edit</a>
+    <a href="/notes/{{ .Note.ID }}/edit">
+        <button>Edit</button>
+    </a>
 </p>
 
 <form method="POST" action="/notes/{{ .Note.ID }}/delete">
