@@ -1,11 +1,14 @@
 package main
 
 import (
+	"database/sql"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	_ "github.com/go-sql-driver/mysql"
 
 	"NotesAndTonic/internal/handlers"
 	"NotesAndTonic/internal/repository"
@@ -14,9 +17,29 @@ import (
 )
 
 func main() {
+	db, err := sql.Open(
+		"mysql",
+		"User:Password@tcp(localhost:3306)/notesandtonic?parseTime=true",
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	err = db.Ping()
+	fmt.Println("Connected to MySQL!")
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	var router *gin.Engine = gin.Default()
 
-	repo := repository.NewMemoryNoteRepository()
+	useMySQL := true
+	repo := func() repository.NoteRepository {
+		if useMySQL {
+			return repository.NewMySQLNoteRepository(db)
+		}
+		return repository.NewMemoryNoteRepository()
+	}()
 
 	service := services.NewNoteService(repo)
 
